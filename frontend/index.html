@@ -16,7 +16,7 @@
     <a class="wordmark" href="/" aria-label="Steno home">steno</a>
     <div class="top-right">
       <span id="mode-chip" class="mode" title="">…</span>
-      <div class="lang" role="group" aria-label="Letter language">
+      <div class="lang" role="group" aria-label="Language" data-hi-aria-label="भाषा">
         <button id="lang-en" class="seg on" aria-pressed="true">English</button>
         <button id="lang-hi" class="seg" aria-pressed="false">हिंदी</button>
       </div>
@@ -27,11 +27,11 @@
 
   <main>
     <section id="hero" class="hero">
-      <h1>Boliye.<br>Hum likhenge.</h1>
-      <p class="lede">Bijli ki complaint, chhutti ki application, RTI, police ya bank. Apni baat apne shabdon mein boliye. Steno usse sahi format ka letter bana dega.</p>
+      <h1 data-hi="बोलिए।&lt;br&gt;हम लिखेंगे।">Boliye.<br>Hum likhenge.</h1>
+      <p class="lede" data-hi="बिजली की शिकायत, छुट्टी का आवेदन, RTI, पुलिस या बैंक। अपनी बात अपने शब्दों में बोलिए। Steno उससे सही फ़ॉर्मैट का पत्र बना देगा।">Bijli ki complaint, chhutti ki application, RTI, police ya bank. Apni baat apne shabdon mein boliye. Steno usse sahi format ka letter bana dega.</p>
       <figure class="sample">
-        <figcaption>Aise boliye</figcaption>
-        <blockquote>“Teen din se bijli nahi hai, mera naam Ramesh Kumar, Shivaji Nagar, meter number 4471 2093…”</blockquote>
+        <figcaption data-hi="ऐसे बोलिए">Aise boliye</figcaption>
+        <blockquote data-hi="“तीन दिन से बिजली नहीं है, मेरा नाम रमेश कुमार, शिवाजी नगर, मीटर नंबर 4471 2093…”">“Teen din se bijli nahi hai, mera naam Ramesh Kumar, Shivaji Nagar, meter number 4471 2093…”</blockquote>
       </figure>
     </section>
 
@@ -39,44 +39,44 @@
       <div id="doc-title" class="doc-title" hidden></div>
       <div id="bubbles" class="bubbles"></div>
       <div id="fields" class="fields" hidden></div>
-      <button id="more" class="more" type="button">Poori baatcheet dikhao</button>
+      <button id="more" class="more" type="button" data-hi="पूरी बातचीत दिखाओ">Poori baatcheet dikhao</button>
     </section>
 
     <div id="confirm-bar" class="confirm" hidden>
-      <button id="yes" class="btn primary">Haan, sahi hai</button>
-      <button id="no" class="btn">Nahi, badlo</button>
+      <button id="yes" class="btn primary" data-hi="हाँ, सही है">Haan, sahi hai</button>
+      <button id="no" class="btn" data-hi="नहीं, बदलो">Nahi, badlo</button>
     </div>
 
     <section id="preview" class="preview" hidden>
       <div id="warn" class="warn" hidden></div>
       <div class="sheet-wrap">
-        <article id="letter" class="sheet" contenteditable="true" spellcheck="false" aria-label="Your letter (tap to edit)"></article>
+        <article id="letter" class="sheet" contenteditable="true" spellcheck="false" aria-label="Your letter (tap to edit)" data-hi-aria-label="आपका पत्र (बदलने के लिए टैप करें)"></article>
         <span class="draft-stamp" aria-hidden="true">Steno draft</span>
       </div>
-      <p class="note">Bhejne se pehle ek baar padh lijiye. Yeh legal advice nahi hai. Letter par tap karke kuch bhi badal sakte hain.</p>
+      <p class="note" data-hi="भेजने से पहले एक बार पढ़ लीजिए। यह कानूनी सलाह नहीं है। पत्र पर टैप करके कुछ भी बदल सकते हैं।">Bhejne se pehle ek baar padh lijiye. Yeh legal advice nahi hai. Letter par tap karke kuch bhi badal sakte hain.</p>
       <div class="actions">
-        <button id="act-wa" class="btn primary wide">WhatsApp par bhejo</button>
-        <button id="act-print" class="btn">PDF / Print</button>
-        <button id="act-read" class="btn">Padh ke sunao</button>
-        <button id="act-voice" class="btn">Voice se badlo</button>
-        <button id="act-copy" class="btn">Copy</button>
-        <button id="act-new" class="btn quiet wide">Naya letter</button>
+        <button id="act-wa" class="btn primary wide" data-hi="WhatsApp पर भेजो">WhatsApp par bhejo</button>
+        <button id="act-print" class="btn" data-hi="PDF / प्रिंट">PDF / Print</button>
+        <button id="act-read" class="btn" data-hi="पढ़कर सुनाओ">Padh ke sunao</button>
+        <button id="act-voice" class="btn" data-hi="बोलकर बदलो">Voice se badlo</button>
+        <button id="act-copy" class="btn" data-hi="कॉपी">Copy</button>
+        <button id="act-new" class="btn quiet wide" data-hi="नया पत्र">Naya letter</button>
       </div>
     </section>
 
     <section id="shortcuts" class="shortcuts">
-      <h2>Ya seedhe chuniye</h2>
+      <h2 data-hi="या सीधे चुनिए">Ya seedhe chuniye</h2>
       <div id="chips" class="chips"></div>
     </section>
 
     <section id="recent" class="recent" hidden>
-      <div class="recent-head"><h2>Pichhle letters <span>sirf is phone par</span></h2>
-        <button id="del-all" class="link">Sab delete karo</button></div>
+      <div class="recent-head"><h2 data-hi="पिछले पत्र &lt;span&gt;सिर्फ़ इस फ़ोन पर&lt;/span&gt;">Pichhle letters <span>sirf is phone par</span></h2>
+        <button id="del-all" class="link" data-hi="सब मिटाओ">Sab delete karo</button></div>
       <ul id="recent-list"></ul>
     </section>
 
     <details class="log">
-      <summary>Raw transcript</summary>
+      <summary data-hi="बोली गई बातें (जैसी सुनी गईं)">Raw transcript</summary>
       <ol id="log"></ol>
     </details>
   </main>
@@ -89,8 +89,9 @@
           <span id="status" class="status">Mic dabaiye aur boliye</span>
         </div>
         <form id="type-form" class="type-form" autocomplete="off">
-          <input id="type-input" type="text" placeholder="Ya yahan type karein" aria-label="Type instead of speaking">
-          <button class="send" type="submit" aria-label="Bhejo">
+          <input id="type-input" type="text" placeholder="Ya yahan type karein" aria-label="Type instead of speaking"
+                 data-hi-placeholder="या यहाँ टाइप करें" data-hi-aria-label="बोलने के बजाय टाइप करें">
+          <button class="send" type="submit" aria-label="Bhejo" data-hi-aria-label="भेजो">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
           </button>
         </form>

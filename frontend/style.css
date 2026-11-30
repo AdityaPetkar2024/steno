@@ -1,4 +1,4 @@
-/* Steno — inland-letter blue, rubber-stamp violet ink, marigold while listening. */
+/* Steno: inland-letter blue, rubber-stamp violet ink, marigold while listening. */
 :root {
   --paper: #E4ECF8;        /* India Post inland letter */
   --paper-deep: #D3DFF1;
@@ -46,6 +46,10 @@ main { max-width: 680px; margin: 0 auto; padding: 0 18px; }
 .hero h1 {
   margin: 0; font-weight: 800; font-size: clamp(48px, 15vw, 84px); line-height: .92; letter-spacing: -2.5px; color: var(--stamp);
 }
+/* Devanagari needs room above and below the line, and negative letter-spacing breaks its joined letters. */
+html[lang="hi"] .hero h1 { line-height: 1.12; letter-spacing: 0; font-size: clamp(44px, 13vw, 76px); }
+html[lang="hi"] .doc-title { letter-spacing: 0; }
+html[lang="hi"] .bubble { line-height: 1.6; }
 .lede { max-width: 32em; margin: 18px 0 0; font-size: 19px; color: var(--ink-soft); }
 .sample { margin: 22px 0 0; padding: 14px 16px 14px 18px; border-left: 4px solid var(--stamp); background: var(--sheet); border-radius: 0 12px 12px 0; }
 .sample figcaption { font-size: 14px; font-weight: 600; color: var(--stamp); }
@@ -95,6 +99,8 @@ main { max-width: 680px; margin: 0 auto; padding: 0 18px; }
   font: 400 17px/1.7 var(--letter); color: #111; outline: none;
 }
 .sheet:focus { box-shadow: 0 0 0 3px var(--stamp-bright); }
+.sheet { transition: opacity .2s; }
+.sheet.switching { opacity: .4; }
 .sheet p { margin: 0 0 12px; }
 .sheet .to, .sheet .sign { white-space: pre-line; }
 .sheet .date { text-align: right; }

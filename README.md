@@ -68,6 +68,11 @@ A few practical notes:
 7. On the letter screen you can have it read aloud, change it by voice ("thoda aur polite banao", "Hindi mein karo"),
    or edit the text directly.
 
+The English / हिंदी switch at the top changes everything at once: the letter, Steno's questions, the chat so far and
+every button. In English mode the conversation is in Roman Hinglish; in Hindi mode it is in Devanagari. You can flip
+it at any point, even while Steno is talking or still writing the letter, and saying "Hindi mein karo" moves it too.
+The app remembers your choice.
+
 ## Noise, accents and mixed language
 
 People will use this on the street, at a shop counter, with a TV on. So:
@@ -136,6 +141,11 @@ SARVAM_API_KEY=test SARVAM_BASE_URL=http://127.0.0.1:8765 uvicorn backend.app:ap
 
 GitHub Actions runs the tests on every push and also checks that `docker compose up` starts with no keys.
 
+If the chat API turns down a request setting, Steno tries the next one (reasoning off, then low, then the default,
+then plain text instead of JSON mode), logs `chat request shape N rejected`, and keeps using the one that worked.
+If an AI reply comes back in a shape Steno can't use, the basic rules fill in what they can, so an answer is never
+lost, and the log line starting `understand: AI reply had nothing usable` shows the raw reply.
+
 ## Settings
 
 All optional. See `.env.example`.
@@ -144,7 +154,7 @@ All optional. See `.env.example`.
 |---|---|---|
 | `SARVAM_API_KEY` | empty | Turns on the Sarvam features |
 | `SARVAM_STT_MODEL`, `SARVAM_STT_MODE`, `SARVAM_STT_LANGUAGE` | `saaras:v4`, `codemix`, `unknown` | Speech-to-text |
-| `SARVAM_LLM_MODEL`, `SARVAM_LLM_REASONING` | `sarvam-105b`, `none` | Understanding and drafting |
+| `SARVAM_LLM_MODEL`, `SARVAM_LLM_REASONING` | `sarvam-105b`, `none` | Understanding and drafting. `none` turns reasoning off (sent to Sarvam as `null`) |
 | `SARVAM_TTS_MODEL`, `SARVAM_TTS_SPEAKER` | `bulbul:v3`, `priya` | The voice |
 | `PORT` | `8000` | Port on your machine |
 

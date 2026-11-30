@@ -12,6 +12,7 @@ TEMPLATES: dict[str, dict] = {
         "title_en": "Electricity / water complaint",
         "title_hi": "बिजली / पानी की शिकायत",
         "chip": "Bijli / Paani",
+        "chip_hi": "बिजली / पानी",
         "keywords": ["bijli", "bijlee", "electricity", "light", "current", "power", "meter", "transformer",
                      "paani", "pani", "water", "nal", "tanker", "supply",
                      "बिजली", "लाइट", "करंट", "मीटर", "पानी", "नल", "सप्लाई"],
@@ -41,6 +42,7 @@ TEMPLATES: dict[str, dict] = {
         "title_en": "Leave application",
         "title_hi": "छुट्टी का आवेदन",
         "chip": "Chhutti",
+        "chip_hi": "छुट्टी",
         "keywords": ["chutti", "chhutti", "chhuti", "leave", "absent", "holiday", "छुट्टी", "अवकाश"],
         "fields": [
             {"key": "name", "en": "Name", "hi": "नाम", "kind": "text", "required": True, "critical": True,
@@ -65,6 +67,7 @@ TEMPLATES: dict[str, dict] = {
         "title_en": "RTI application",
         "title_hi": "सूचना का अधिकार (RTI) आवेदन",
         "chip": "RTI",
+        "chip_hi": "आरटीआई",
         "keywords": ["rti", "r t i", "jaankari", "jankari", "information", "soochna", "suchna",
                      "आरटीआई", "सूचना", "जानकारी"],
         "fields": [
@@ -90,6 +93,7 @@ TEMPLATES: dict[str, dict] = {
         "title_en": "Police complaint letter (not an FIR)",
         "title_hi": "पुलिस शिकायत पत्र (FIR नहीं)",
         "chip": "Police",
+        "chip_hi": "पुलिस",
         "keywords": ["police", "thana", "thane", "chori", "stolen", "theft", "lost", "gum", "kho gaya", "kho gayi",
                      "complaint police", "पुलिस", "थाना", "थाने", "चोरी", "गुम", "खो"],
         "fields": [
@@ -114,6 +118,7 @@ TEMPLATES: dict[str, dict] = {
         "title_en": "Request letter to bank",
         "title_hi": "बैंक को अनुरोध पत्र",
         "chip": "Bank",
+        "chip_hi": "बैंक",
         "keywords": ["bank", "khata", "account", "cheque", "check book", "chequebook", "passbook", "statement",
                      "atm", "kyc", "बैंक", "खाता", "चेक", "पासबुक", "स्टेटमेंट"],
         "fields": [
@@ -153,8 +158,8 @@ def missing_required(doc_type: str, fields: dict) -> list[str]:
 
 def public_templates() -> list[dict]:
     """Template info the browser needs (no keywords)."""
-    return [{"id": k, "title_en": t["title_en"], "title_hi": t["title_hi"], "chip": t["chip"], "fields": t["fields"]}
-            for k, t in TEMPLATES.items()]
+    return [{"id": k, "title_en": t["title_en"], "title_hi": t["title_hi"], "chip": t["chip"], "chip_hi": t["chip_hi"],
+             "fields": t["fields"]} for k, t in TEMPLATES.items()]
 
 
 # ---------------------------------------------------------------- doc-type detection (no AI)
@@ -246,17 +251,24 @@ def readback(doc_type: str, fields: dict, only: list[str] | None = None) -> dict
         defs = [f for f in field_defs(doc_type) if f["key"] in only and str(fields.get(f["key"], "")).strip()]
     items = [{"key": f["key"], "label": f["en"], "label_hi": f["hi"], "value": str(fields[f["key"]])} for f in defs]
     if not items:
-        return {"display": "", "speak": "", "items": []}
-    disp_parts = [f"{i['label']}: {group_digits(i['value']) if i['key'] in ('consumer_no', 'account_no', 'phone') else i['value']}"
-                  for i in items]
+        return {"display": "", "display_hi": "", "speak": "", "items": []}
+    def shown(i):
+        v = i["value"]
+        if i["key"] == "phone" and v.isdigit() and len(v) == 10:
+            return f"{v[:5]} {v[5:]}"                     # Indian mobile numbers are read as 5 + 5
+        return group_digits(v) if i["key"] in ("consumer_no", "account_no", "phone") else v
+    disp_parts = [f"{i['label']}: {shown(i)}" for i in items]
+    disp_hi_parts = [f"{i['label_hi']}: {shown(i)}" for i in items]
     speak_parts = [f"{i['label_hi']}: {digits_for_speech(i['value'])}" for i in items]
     if only is None:
         display = "Maine yeh likha hai: " + "; ".join(disp_parts) + ". Sahi hai?"
+        display_hi = "मैंने यह लिखा है: " + "; ".join(disp_hi_parts) + "। क्या यह सही है?"
         speak = "मैंने यह लिखा है। " + "। ".join(speak_parts) + "। क्या यह सही है?"
     else:
         display = "Theek kiya: " + "; ".join(disp_parts) + ". Ab sahi hai?"
+        display_hi = "ठीक किया: " + "; ".join(disp_hi_parts) + "। अब सही है?"
         speak = "ठीक किया। " + "। ".join(speak_parts) + "। अब सही है?"
-    return {"display": display, "speak": speak, "items": items}
+    return {"display": display, "display_hi": display_hi, "speak": speak, "items": items}
 
 
 # ---------------------------------------------------------------- template letters

@@ -125,3 +125,114 @@ def test_ai_edit(monkeypatch):
     r = client.post("/api/edit", json={"doc_type": "leave", "fields": f, "letter": d["letter"], "lang": "en",
                                        "instruction": "subject chhota karo"}).json()
     assert r["source"] == "ai" and r["summary"] == "Subject chhota kiya."
+
+
+def test_audio_mime_is_cleaned_for_sarvam():
+    from backend.sarvam import clean_audio_mime
+    assert clean_audio_mime("audio/webm;codecs=opus", "speech.webm") == "audio/webm"   # Chrome, Edge
+    assert clean_audio_mime("audio/mp4;codecs=mp4a.40.2", "speech.m4a") == "audio/mp4"  # Safari
+    assert clean_audio_mime("audio/ogg; codecs=opus", "speech.ogg") == "audio/ogg"      # Firefox
+    assert clean_audio_mime("video/webm", "speech.webm") == "audio/webm"
+    assert clean_audio_mime("", "speech.m4a") == "audio/x-m4a"
+    assert clean_audio_mime("application/octet-stream", "speech.webm") == "audio/webm"
+
+
+# ---------------------------------------------------------------- copies of failures seen with the real Sarvam API
+def test_chat_tries_request_shapes_and_remembers(monkeypatch, caplog):
+    """The real API rejected reasoning_effort "none" with HTTP 400. Steno must move on to the next request shape,
+    log which one was rejected, and start from the working shape next time (so at most one 400 per process)."""
+    import asyncio, json as _json, httpx
+    from backend import sarvam as sv
+
+    seen = []
+
+    def handler(req: httpx.Request):
+        body = _json.loads(req.content)
+        seen.append(body)
+        if "reasoning_effort" in body and body["reasoning_effort"] in (None, "none"):
+            return httpx.Response(400, json={"error": {"message": "reasoning_effort: invalid value"}})
+        content = '<think>user wants a complaint</think>{"doc_type": "utility", "fields": {}}'
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(sv.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    s = sv.Sarvam(key="test")
+    with caplog.at_level("WARNING", logger="steno"):
+        out = asyncio.run(s.chat_json("sys", "user", max_tokens=100))
+    assert out["doc_type"] == "utility"
+    assert seen[0]["reasoning_effort"] is None and seen[1]["reasoning_effort"] == "low"
+    assert seen[1]["max_tokens"] == 900 and seen[1]["response_format"] == {"type": "json_object"}
+    assert "chat request shape 1 rejected" in caplog.text
+    seen.clear()
+    asyncio.run(s.chat_json("sys", "user", max_tokens=100))
+    assert len(seen) == 1 and seen[0]["reasoning_effort"] == "low"      # remembered: no second 400
+
+
+def test_ai_reply_with_doc_type_object_and_field_list(monkeypatch):
+    """Seen: doc_type came back as an object ("unhashable type: 'dict'") and the name was never captured."""
+    reply = {"doc_type": {"id": "utility", "title": "Electricity complaint"},
+             "fields": [{"key": "Name", "value": "Ramesh Kumar"}, {"field": "since_when", "value": "the last 4 days"},
+                        {"name": "problem", "value": {"value": "No electricity at home"}}], "clarify": None}
+    monkeypatch.setattr(appmod, "sarvam", FakeSarvam(understand=reply))
+    r = client.post("/api/understand", json={"transcript": "Mera naam Ramesh Kumar, 4 din se bijli nahi",
+                                             "mode": "first"}).json()
+    assert r["doc_type"] == "utility" and r["source"] == "ai"
+    assert r["fields"]["name"] == "Ramesh Kumar" and r["fields"]["since"] == "the last 4 days"
+    assert r["fields"]["problem"] == "No electricity at home"
+
+
+def test_ai_reply_title_labels_and_nested_fields(monkeypatch):
+    reply = {"document_type": "Electricity / water complaint",
+             "utility": {"नाम": "Asha Devi", "Meter / consumer no.": "4471 2093", "Phone": None}}
+    monkeypatch.setattr(appmod, "sarvam", FakeSarvam(understand=reply))
+    r = client.post("/api/understand", json={"transcript": "Asha Devi, meter 4471 2093, bijli nahi", "mode": "first"}).json()
+    assert r["doc_type"] == "utility" and r["fields"]["name"] == "Asha Devi" and r["fields"]["consumer_no"] == "44712093"
+    assert "phone" not in r["fields"]
+
+
+def test_hindi_electricity_sentence_when_ai_reply_is_unusable(monkeypatch, caplog):
+    """Seen: this sentence was not detected and Steno looped on "Kaunsa letter likhna hai?"."""
+    monkeypatch.setattr(appmod, "sarvam", FakeSarvam(understand={"response": "शिकायत पत्र", "ok": True}))
+    with caplog.at_level("WARNING", logger="steno"):
+        r = client.post("/api/understand", json={"transcript": "घर में पिछले 4 दिन से बिजली नहीं आया है",
+                                                 "mode": "first"}).json()
+    assert r["doc_type"] == "utility" and r["next"]["key"] == "name"
+    assert "AI reply had nothing usable" in caplog.text
+
+
+def test_answer_kept_by_rules_when_ai_returns_no_fields(monkeypatch):
+    monkeypatch.setattr(appmod, "sarvam", FakeSarvam(understand={"doc_type": "utility", "fields": {}}))
+    r = client.post("/api/understand", json={"transcript": "Shivaji Nagar, Pune", "doc_type": "utility",
+                                             "fields": {"name": "A"}, "mode": "answer", "asked_field": "address"}).json()
+    assert r["fields"]["address"] == "Shivaji Nagar, Pune" and r["changed"] == ["address"]
+
+
+def test_parse_json_and_letter_shapes():
+    from backend.sarvam import parse_json
+    assert parse_json('<think>{"draft": 1}</think>\n```json\n{"a": 1}\n```') == {"a": 1}
+    assert parse_json('First try {"a": 1} then the fix {"a": 2, "b": {"c": 3}} done') == {"a": 2, "b": {"c": 3}}
+    assert parse_json('thinking without an opening tag</think>{"ok": true}') == {"ok": True}
+    wrapped = {"letter": {"to_lines": "To,\nThe Principal", "subject": "Leave", "salutation": "Sir,",
+                          "body": "Para one.\n\nPara two.", "closing": "Thanks,", "sign_lines": ["Asha"]}}
+    L = appmod._valid_letter(wrapped)
+    assert L["to_lines"] == ["To,", "The Principal"] and L["body"] == ["Para one.", "Para two."]
+    assert appmod._valid_letter({"subject": "x", "body": []}) is None
+
+
+def test_readback_has_hindi_display(no_key):
+    f = {"name": "Ramesh Kumar", "consumer_no": "44712093", "phone": "9840950950"}
+    rb = client.post("/api/readback", json={"doc_type": "utility", "fields": f}).json()
+    assert rb["display_hi"].startswith("मैंने यह लिखा है") and "4471 2093" in rb["display_hi"]
+    assert "98409 50950" in rb["display"] and "9 8 4 0 9 5 0 9 5 0" in rb["speak"]
+    c = client.get("/api/config").json()
+    assert all(t["chip_hi"] for t in c["templates"])
+
+
+def test_edit_language_switch_rejects_letter_in_wrong_language(monkeypatch):
+    f = {"name": "Asha", "institution": "DPS", "reason": "fever", "dates": "1 to 3 December"}
+    d = client.post("/api/draft", json={"doc_type": "leave", "fields": f}).json()
+    monkeypatch.setattr(appmod, "sarvam", FakeSarvam(edit={"letter": d["letter"], "lang": "en", "summary": "Done."},
+                                                     draft={"bad": "shape"}))
+    r = client.post("/api/edit", json={"doc_type": "leave", "fields": f, "letter": d["letter"], "lang": "en",
+                                       "instruction": "Hindi mein karo"}).json()
+    assert r["lang"] == "hi" and "अवकाश" in r["text"] and r["summary_hi"] == "हिंदी में कर दिया।"
