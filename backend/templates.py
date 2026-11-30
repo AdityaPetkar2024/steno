@@ -251,10 +251,10 @@ def readback(doc_type: str, fields: dict, only: list[str] | None = None) -> dict
                   for i in items]
     speak_parts = [f"{i['label_hi']}: {digits_for_speech(i['value'])}" for i in items]
     if only is None:
-        display = "Maine yeh likha hai — " + "; ".join(disp_parts) + ". Sahi hai?"
+        display = "Maine yeh likha hai: " + "; ".join(disp_parts) + ". Sahi hai?"
         speak = "मैंने यह लिखा है। " + "। ".join(speak_parts) + "। क्या यह सही है?"
     else:
-        display = "Theek kiya — " + "; ".join(disp_parts) + ". Ab sahi hai?"
+        display = "Theek kiya: " + "; ".join(disp_parts) + ". Ab sahi hai?"
         speak = "ठीक किया। " + "। ".join(speak_parts) + "। अब सही है?"
     return {"display": display, "speak": speak, "items": items}
 

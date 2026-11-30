@@ -1,4 +1,4 @@
-/* Steno — voice-first letters. One conversation:
+/* Steno: voice-first letters. One conversation:
    speak freely -> fill fields -> ask only what is missing (max 4) -> read back critical facts -> confirm or correct
    -> formal letter -> read aloud / edit by voice / print / WhatsApp. */
 "use strict";
@@ -181,7 +181,7 @@ function browserRecognize() {
 async function startListening() {
   if (S.listening || S.busy) return;
   if (!S.cfg.ai && !SR) { showNoVoice(); return; }
-  if (S.cfg.ai && !canRecord()) { status("Mic ke liye HTTPS ya localhost chahiye — tab tak type karein."); return; }
+  if (S.cfg.ai && !canRecord()) { status("Mic ke liye HTTPS ya localhost chahiye. Tab tak type karein."); return; }
   stopSpeaking();
   S.listening = true; setMic("listening"); status("Sun raha hoon… boliye");
   let text = "";
@@ -200,7 +200,7 @@ async function startListening() {
       if (!text && SR_FATAL.includes(srError)) { S.listening = false; setMic("idle"); stopRecording = null; showNoVoice(srError); return; }
     }
   } catch (e) {
-    status("Mic nahi mila: " + e.message + " — aap type kar sakte hain.");
+    status("Mic nahi mila: " + e.message + ". Aap type kar sakte hain.");
   } finally { S.listening = false; setMic("idle"); stopRecording = null; }
   if (text.trim()) await handleUser(text.trim());
   else onUnclear();
@@ -210,7 +210,7 @@ function showNoVoice(err) {
   const msg = err === "not-allowed" || err === "audio-capture"
     ? "Mic ki permission nahi mili. Browser mein microphone allow karein, ya neeche type karein."
     : IS_BRAVE
-      ? "Brave browser apni speech recognition band rakhta hai. Chrome mein kholiye, ya server par Sarvam key lagaiye — tab tak neeche type karein."
+      ? "Brave browser apni speech recognition band rakhta hai. Chrome mein kholiye, ya server par Sarvam key lagaiye. Tab tak neeche type karein."
       : "Is browser ki speech recognition kaam nahi kar rahi. Chrome mein kholiye ya neeche type karein.";
   $("banner").hidden = false; $("banner").textContent = msg;
   status("Neeche type karein"); $("type-input").focus();
@@ -326,7 +326,7 @@ async function readLetter() {
 }
 function enterPreview() {
   S.phase = "preview";
-  bubble("sys", "Badlav ke liye “🎙 Voice se badlo” dabaiye — jaise “thoda aur polite banao” ya “Hindi mein karo”.");
+  bubble("sys", "Badlav ke liye “🎙 Voice se badlo” dabaiye, jaise “thoda aur polite banao” ya “Hindi mein karo”.");
 }
 
 async function editByVoice(text) {
@@ -347,7 +347,7 @@ function renderFields(changed = []) {
     if (!v && !f.required) continue;
     const b = document.createElement("button");
     b.className = `field ${f.required ? "req" : ""} ${v ? "" : "missing"} ${changed.includes(f.key) ? "flash" : ""}`;
-    b.innerHTML = `<span class="k">${esc(f.en)}</span>${v ? esc(v) : "—"}`;
+    b.innerHTML = `<span class="k">${esc(f.en)}</span>${v ? esc(v) : "…"}`;
     b.title = "Tap to edit";
     b.onclick = () => {
       const nv = prompt(`${f.en} / ${f.hi}`, v || "");
@@ -396,7 +396,7 @@ function renderRecent() {
   $("recent-list").innerHTML = "";
   for (const it of list) {
     const li = document.createElement("li"), b = document.createElement("button");
-    b.textContent = `${it.title} — ${it.name || "…"} · ${new Date(it.t).toLocaleDateString()}`;
+    b.textContent = `${it.title}, ${it.name || "…"} · ${new Date(it.t).toLocaleDateString()}`;
     b.onclick = () => { navigator.clipboard?.writeText(it.text); status("Letter copy ho gaya"); };
     li.appendChild(b); $("recent-list").appendChild(li);
   }
@@ -463,7 +463,7 @@ async function init() {
   $("act-wa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(letterPlainText()), "_blank");
   $("act-copy").onclick = async () => {
     try { await navigator.clipboard.writeText(letterPlainText()); status("Letter copy ho gaya"); }
-    catch (_) { status("Copy nahi hua — letter select karke copy karein"); }
+    catch (_) { status("Copy nahi hua. Letter select karke copy karein"); }
   };
   $("act-new").onclick = () => reset();
   $("more").onclick = () => $("convo").classList.remove("compact");
