@@ -1,0 +1,36 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r backend/requirements.txt pytest
+      - name: Backend tests (no keys, plus a fake Sarvam)
+        run: pytest -q
+
+  docker-compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose up, with no .env and no keys
+        run: docker compose up -d --build
+      - name: App answers and shows its main screen
+        run: |
+          for i in $(seq 1 30); do curl -fs http://localhost:8000/api/health && break; sleep 2; done
+          curl -fs http://localhost:8000/ | grep -q "Hum likhenge"
+          curl -fs http://localhost:8000/api/config | grep -q '"ai":false'
+          echo "Steno starts without keys (basic mode)."
+      - name: Logs
+        if: always()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down

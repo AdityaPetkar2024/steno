@@ -1,0 +1,16 @@
+# Starts Steno on http://localhost:8000. Works with no .env file and no keys (basic mode).
+services:
+  steno:
+    build: .
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_STT_MODEL: ${SARVAM_STT_MODEL:-saaras:v4}
+      SARVAM_STT_MODE: ${SARVAM_STT_MODE:-codemix}
+      SARVAM_STT_LANGUAGE: ${SARVAM_STT_LANGUAGE:-unknown}
+      SARVAM_LLM_MODEL: ${SARVAM_LLM_MODEL:-sarvam-105b}
+      SARVAM_LLM_REASONING: ${SARVAM_LLM_REASONING:-none}
+      SARVAM_TTS_MODEL: ${SARVAM_TTS_MODEL:-bulbul:v3}
+      SARVAM_TTS_SPEAKER: ${SARVAM_TTS_SPEAKER:-priya}
+    restart: unless-stopped

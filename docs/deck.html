@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Steno — pitch deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif; color: #17202a; }
+.s { width: 1280px; height: 720px; padding: 56px 72px; page-break-after: always; position: relative; overflow: hidden; background: #fbf9f4; }
+.s:last-child { page-break-after: auto; }
+.s.dark { background: #1f3a5f; color: #fff; }
+h1 { font-size: 64px; margin: 0 0 8px; letter-spacing: 1px; }
+h2 { font-size: 38px; margin: 0 0 22px; color: #1f3a5f; }
+.dark h2 { color: #fff; }
+.kicker { font-size: 18px; text-transform: uppercase; letter-spacing: 2px; color: #e8590c; margin-bottom: 10px; font-weight: 700; }
+p, li { font-size: 22px; line-height: 1.45; }
+ul { margin: 0; padding-left: 26px; } li { margin-bottom: 8px; }
+.big { font-size: 30px; line-height: 1.35; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.box { background: #fff; border-radius: 16px; padding: 20px 22px; box-shadow: 0 1px 4px #0001; }
+.box h3 { margin: 0 0 8px; font-size: 22px; color: #1f3a5f; }
+.box p, .box li { font-size: 18px; }
+.stat { font-size: 44px; font-weight: 800; color: #e8590c; line-height: 1.1; }
+.stat-l { font-size: 17px; color: #4a5562; }
+table { border-collapse: collapse; width: 100%; font-size: 17px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #dfe3e8; vertical-align: top; }
+th { color: #1f3a5f; font-size: 16px; }
+.quote { font-size: 26px; background: #fde8db; border-radius: 16px; padding: 18px 22px; margin: 14px 0; }
+.foot { position: absolute; bottom: 22px; left: 72px; right: 72px; font-size: 13px; color: #6b7682; }
+.dark .foot { color: #c9d3df; }
+ol.flow { padding-left: 28px; } ol.flow li { font-size: 21px; margin-bottom: 6px; }
+.tag { display: inline-block; background: #e8590c; color: #fff; border-radius: 99px; padding: 4px 12px; font-size: 16px; margin-right: 6px; }
+</style></head><body>
+
+<section class="s dark">
+  <div class="kicker" style="color:#ffb27a">Theme: Public infrastructure and civic services</div>
+  <h1>Steno ✍</h1>
+  <p class="big">Boliye, hum likhenge. Speak a messy Hindi / Hinglish / English voice note, get a correctly formatted formal letter in English or Hindi.</p>
+  <p style="margin-top:40px">A voice-first "roadside typist" on every phone: complaints to the electricity or water office, leave applications, RTI applications, police complaint letters and bank requests.</p>
+  <p style="margin-top:30px">Team: [team name and members]</p>
+  <div class="foot">Working prototype: public GitHub repo (docker compose up) · 3-minute demo video · Built on Sarvam AI speech and language APIs, with a no-key fallback</div>
+</section>
+
+<section class="s">
+  <div class="kicker">The problem</div>
+  <h2>People can say what happened. They can't write it the way offices expect.</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Complaints, applications and requests to offices are expected as formal written English or formal Hindi.</li>
+        <li>Most Indians don't speak English: the 2011 Census counted 129 million English speakers, 10.6% of the population, so roughly nine in ten do not.</li>
+        <li>Today people travel to a roadside typist outside courts, collectorates and post offices, pay, wait, and dictate. Or they ask a relative, or give up.</li>
+        <li>It hurts every time the power goes out, a bank needs a request, a child needs leave, or information is needed under RTI.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="box" style="margin-bottom:16px"><div class="stat">22,78,256</div><div class="stat-l">grievances received in 2025 on the central government's online grievance portal (CPGRAMS) alone; 26,15,321 in 2024</div></div>
+      <div class="box"><div class="stat">16,38,784</div><div class="stat-l">RTI applications filed with the Centre in one year (2022-23). State, discom, bank, school and police letters are on top of this and mostly uncounted.</div></div>
+    </div>
+  </div>
+  <div class="foot">Sources: Census 2011 (via Wikipedia, Indian English); Ministry of Personnel reply in Parliament, reported by ThePrint, March 2026; Rajya Sabha reply reported by The Wire.</div>
+</section>
+
+<section class="s">
+  <div class="kicker">Why voice</div>
+  <h2>Speaking is already how these letters get made</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Dictation is the existing habit.</b> People already dictate letters to typists; Steno puts that typist in their pocket.</li>
+      <li><b>Explaining is easy; formal writing is not.</b> Users speak fluently about the problem; the hard part is the format, tone and English.</li>
+      <li><b>People mix languages.</b> "Teen din se bijli nahi hai, meter number 4471 2093" is one sentence in two languages. Typing it in Devanagari or English is slow for most users.</li>
+      <li><b>Hands and context.</b> Shop counters, streets, a parent holding a child: speaking takes 30 seconds; typing a formal letter on a small phone takes much longer, and many never finish.</li>
+    </ul>
+    <div>
+      <div class="quote">"Mera naam Ramesh Kumar hai, Shivaji Nagar, Pune. Teen din se bijli nahi hai, meter number 4471 2093, complaint likhni hai."</div>
+      <p style="font-size:20px">↓ about 1 minute, 1 follow-up question, 1 spoken "haan"</p>
+      <div class="box"><p style="margin:0"><b>Subject:</b> Complaint regarding electricity supply problem – Consumer No. 4471 2093 … a complete, formal letter with To/Date/Subject/Body/Closing, ready to print, save as PDF or send on WhatsApp.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="kicker">The solution: one voice flow, end to end</div>
+  <h2>What the user hears and says</h2>
+  <div class="cols">
+    <ol class="flow">
+      <li>Tap the mic. Steno: "Boliye, kya likhwana hai?"</li>
+      <li>Speak freely, in any mix of Hindi and English. Recording stops by itself after ~1.8 s of silence.</li>
+      <li>Steno detects the letter type and fills every fact it heard (shown as editable chips).</li>
+      <li>It asks only for missing details, one short spoken question at a time, at most four: "Aapka phone number kya hai? Number ek-ek karke boliye."</li>
+      <li>Read-back of critical facts, numbers digit by digit: "Meter number chaar-chaar-saat-ek … Sahi hai?"</li>
+      <li>"Haan" → letter. "Nahi, meter number 4471 2039 hai" → only that field changes and is read back.</li>
+      <li>Preview: read aloud, edit by voice ("thoda aur polite banao", "Hindi mein karo"), PDF, WhatsApp, copy.</li>
+    </ol>
+    <div>
+      <div class="box" style="margin-bottom:14px"><h3>Five letter types in the prototype</h3>
+        <p>Electricity / water complaint · Leave application · RTI application (fee line left blank, rules vary by state) · Police complaint letter (not an FIR) · Bank request</p></div>
+      <div class="box" style="margin-bottom:14px"><h3>Hands-free</h3><p>After each spoken question Steno starts listening again, so a full letter can be made without touching the screen after the first tap.</p></div>
+      <div class="box"><h3>Two output languages</h3><p>Formal English or formal Hindi (Devanagari), switchable at any time.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="kicker">Built for real conditions</div>
+  <h2>Noise, accents and mixed languages</h2>
+  <div class="cols3">
+    <div class="box"><h3>Noise</h3><ul>
+      <li>Echo cancellation, noise suppression and auto gain on the mic.</li>
+      <li>Voice-activity detection calibrated to the room's background level, so noise alone never starts or prolongs a recording.</li>
+      <li>Empty or unclear audio: "Maaf kijiye, theek se sunai nahi diya", twice; then a text box for that one answer.</li></ul></div>
+    <div class="box"><h3>Mixed language</h3><ul>
+      <li>Sarvam saaras:v4 in "codemix" mode: English words stay English, Hindi in Devanagari.</li>
+      <li>Number words in Hindi or English ("chaar chaar saat ek", "double five") become digits.</li>
+      <li>Names and places kept as spoken and transliterated for the chosen letter language.</li></ul></div>
+    <div class="box"><h3>Accents and trust</h3><ul>
+      <li>Never silently "corrects": asks "Shivaji Nagar ya Shivaji Marg?" when unsure.</li>
+      <li>Critical facts always read back before drafting.</li>
+      <li>Numbers not in the speech are dropped; an AI letter containing any number the user didn't give is replaced by the safe template.</li></ul></div>
+  </div>
+  <p style="margin-top:20px">Missing details appear as visible blanks such as [Phone], never as guesses. The raw transcript of every turn stays visible.</p>
+</section>
+
+<section class="s">
+  <div class="kicker">Users and addressable market</div>
+  <h2>Who uses Steno first</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>Citizens with a civic problem:</b> power or water outages, local grievances, RTI requests.</li>
+        <li><b>Small business owners:</b> shopkeepers writing to banks, discoms and municipal offices.</li>
+        <li><b>Parents and students:</b> leave applications and school requests.</li>
+        <li><b>Assisted channel:</b> roadside typists and Common Service Centre operators, who can serve more people faster with Steno.</li>
+      </ul>
+      <p style="font-size:19px;margin-top:14px">First market: Hindi and Hinglish speakers. Hindi had 528 million native speakers and 139 million second-language speakers in the 2011 Census.</p>
+    </div>
+    <div>
+      <div class="box" style="margin-bottom:14px"><div class="stat">~9 in 10</div><div class="stat-l">Indians did not speak English in the 2011 Census (129 million, 10.6%, did)</div></div>
+      <div class="box" style="margin-bottom:14px"><div class="stat">85.5%</div><div class="stat-l">of Indian households own at least one smartphone (Comprehensive Modular Survey: Telecom, 2025)</div></div>
+      <div class="box"><div class="stat">40 lakh+</div><div class="stat-l">grievances and RTI applications a year through two central online channels alone (22.8 lakh CPGRAMS 2025 + 16.4 lakh central RTI 2022-23); offline letters to states, discoms, banks and schools add many more</div></div>
+    </div>
+  </div>
+  <div class="foot">Sources: Census 2011 (via Wikipedia); Comprehensive Modular Survey: Telecom 2025 (reported by Eastern Mirror); ThePrint (March 2026); The Wire.</div>
+</section>
+
+<section class="s">
+  <div class="kicker">How it works</div>
+  <h2>Architecture and modes</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>Frontend:</b> one mobile-first web page (vanilla JS): conversation, mic recording with voice-activity detection, spoken replies, A4 letter preview, print-to-PDF, WhatsApp share.</li>
+        <li><b>Backend:</b> Python FastAPI: understanding, read-back, drafting, voice editing, and safety checks. The API key stays on the server.</li>
+        <li><b>Runs with</b> <code>docker compose up</code>; starts and works with no keys.</li>
+        <li><b>Tests:</b> automated backend tests plus a local Sarvam stand-in to run the full app offline.</li>
+      </ul>
+    </div>
+    <table>
+      <tr><th></th><th>Basic mode (no key)</th><th>AI mode (Sarvam key)</th></tr>
+      <tr><td>Speech-to-text</td><td>Browser recognition (Chrome, hi-IN)</td><td>Sarvam saaras:v4, codemix</td></tr>
+      <tr><td>Understanding</td><td>Keywords + one question per field</td><td>sarvam-105b extracts every fact from one voice note</td></tr>
+      <tr><td>Letter</td><td>Template letter from the answers</td><td>AI letter, checked; template as fallback</td></tr>
+      <tr><td>Voice replies</td><td>Phone's built-in voice</td><td>Sarvam bulbul:v3 Hindi voice</td></tr>
+      <tr><td>Edit by voice</td><td>Language switch</td><td>Any instruction</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="s">
+  <div class="kicker">Third-party dependencies</div>
+  <h2>What we depend on, what it costs, what could go wrong</h2>
+  <table>
+    <tr><th>Dependency</th><th>Used for</th><th>Published cost / availability</th><th>Risk → mitigation</th></tr>
+    <tr><td>Sarvam speech-to-text (saaras:v4)</td><td>Hindi/Hinglish transcription</td><td>₹30 per hour of audio, billed per second; REST requests up to 30 s</td><td>Price or rate-limit changes → browser recognition fallback; model set by environment variable</td></tr>
+    <tr><td>Sarvam text-to-speech (bulbul:v3)</td><td>Spoken questions and read-back</td><td>₹30 per 10K characters (bulbul:v2 ₹15)</td><td>Biggest cost per letter → phone's built-in voice for long read-alouds; switch to v2</td></tr>
+    <tr><td>Sarvam chat (sarvam-105b)</td><td>Understanding, drafting, voice edits</td><td>Pricing page lists it as free; docs list ₹4 / ₹16 per 1M input / output tokens. We budget it as paid.</td><td>Model deprecations happen (sarvam-m was retired) → model name in config; template letters always work</td></tr>
+    <tr><td>Browser speech recognition</td><td>No-key mode</td><td>Free; best in Chrome; depends on the browser vendor's service</td><td>Not on every browser → typing box always available</td></tr>
+    <tr><td>Hosting (any Docker host with HTTPS)</td><td>Live link; mic needs HTTPS</td><td>Small container; no database</td><td>Outage → stateless, redeploys in minutes</td></tr>
+  </table>
+  <p style="font-size:19px;margin-top:14px"><b>Estimated AI cost per letter</b> (our estimate from the published prices): ~60 s of speech ≈ ₹0.50; ~800 characters of spoken questions and read-back ≈ ₹2.40; optional read-aloud of the letter ≈ ₹3.60; LLM calls a few paise to ~₹0.20. <b>About ₹3–7 per letter</b>, mostly voice output. Every new Sarvam account gets ₹1,000 in free credits.</p>
+  <div class="foot">Sources: Sarvam AI pricing page and API docs (docs.sarvam.ai), checked 29 Nov 2026.</div>
+</section>
+
+<section class="s">
+  <div class="kicker">Go-to-market</div>
+  <h2>Start with the people who already write these letters</h2>
+  <div class="cols3">
+    <div class="box"><h3>Phase 1 · Pilot (months 1–2)</h3><ul>
+      <li>20 roadside typists and CSC operators in one Hindi-speaking city use Steno in "assisted mode".</li>
+      <li>Measure: minutes per letter, corrections needed, customer satisfaction.</li>
+      <li>Collect real (consented) speech to improve prompts and templates.</li></ul></div>
+    <div class="box"><h3>Phase 2 · Citizens (months 3–6)</h3><ul>
+      <li>Free for citizens, shared through WhatsApp, resident welfare associations, NGOs, legal-aid clinics and college NSS units.</li>
+      <li>Add a WhatsApp voice-note channel and more letter types.</li>
+      <li>Add Marathi, Bengali, Tamil, Telugu (Sarvam already transcribes them).</li></ul></div>
+    <div class="box"><h3>Phase 3 · Institutions (6+ months)</h3><ul>
+      <li>Discoms, banks and municipal grievance cells embed Steno as voice intake, receiving clean, structured complaints.</li>
+      <li>Revenue: ₹99/month operator plan for typists and CSCs; per-letter or API pricing for institutions; free for citizens.</li></ul></div>
+  </div>
+  <p style="font-size:19px;margin-top:16px"><b>How we know it works:</b> voice note to finished letter in under 2 minutes; critical facts correct after read-back in at least 95% of letters (noisy, multi-accent test set); share of letters sent without any typing; offices accepting or replying; repeat use.</p>
+</section>
+
+<section class="s">
+  <div class="kicker">Risks and responsibility</div>
+  <h2>Getting an official letter wrong has real costs</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Misheard facts</b> (name, account number, date) → read-back and spoken confirmation of every critical fact; visible blanks instead of guesses; the user sees the full letter before sending.</li>
+      <li><b>AI inventing details</b> → number checks on everything the AI returns; template letter as fallback.</li>
+      <li><b>Overreach</b> → Steno drafts letters; it does not give legal advice, and says so on screen.</li>
+    </ul>
+    <ul>
+      <li><b>Privacy</b> → audio is not stored; no login, no server database; recent letters stay only on the phone with "Delete all". Designed with India's Digital Personal Data Protection Act, 2023 in mind.</li>
+      <li><b>Access</b> → large touch targets, read-aloud, typing fallback, Hindi and English interface text.</li>
+      <li><b>Vendor dependence</b> → no-key mode keeps the core flow working even if the AI provider is unavailable.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="s dark">
+  <div class="kicker" style="color:#ffb27a">Next (Round 3)</div>
+  <h2>From prototype to daily use</h2>
+  <ul>
+    <li>Pilot with typists / CSC operators and measure time and accuracy on real letters.</li>
+    <li>WhatsApp voice-note channel: send a voice note, get the letter back as a PDF.</li>
+    <li>More letter types (municipal complaints, scholarship and certificate applications) and more Indian languages.</li>
+    <li>Streaming speech recognition for faster turns; an on-device option for low-connectivity areas.</li>
+  </ul>
+  <p class="big" style="margin-top:36px">Steno: everyone can speak. Now everyone can write to the office too.</p>
+  <div class="foot">Sources: Census of India 2011 (English 129 million / 10.6%; Hindi 528 million native, 139 million second language), via Wikipedia · CPGRAMS grievances 2024–2025: Ministry of Personnel reply in Parliament (ThePrint, March 2026) · RTI applications 2022-23: Rajya Sabha reply (The Wire) · Comprehensive Modular Survey: Telecom 2025 (Eastern Mirror) · Sarvam AI pricing and API docs, docs.sarvam.ai (checked 29 Nov 2026).</div>
+</section>
+</body></html>
